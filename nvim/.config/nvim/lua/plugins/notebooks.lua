@@ -19,6 +19,7 @@ return {
     },
     {
         "benlubas/molten-nvim",
+        lazy = true, -- load on a notebook key; remote commands come from rplugin.vim
         build = ":UpdateRemotePlugins", -- registers the remote plugin
         dependencies = {
             "3rd/image.nvim",
@@ -35,11 +36,7 @@ return {
             vim.g.molten_tick_rate = 200 -- more responsive UI
             vim.g.molten_use_border_highlights = true -- colored borders per status
         end,
-        config = function()
-            local map = function(mode, lhs, rhs, desc)
-                vim.keymap.set(mode, lhs, rhs, { silent = true, noremap = true, desc = desc })
-            end
-
+        keys = function()
             ------------------------------------------------------------------
             -- Helper: run fenced ```python ... ``` block as a "cell"
             ------------------------------------------------------------------
@@ -101,21 +98,18 @@ return {
             -- Keymaps (all <localleader> + single key)
             ------------------------------------------------------------------
 
-            -- Kernel lifecycle: run ONCE per buffer
-            map("n", "<localleader>k", ":MoltenInit<CR>", "Molten: init kernel")
-            map("n", "<localleader>i", ":MoltenInterrupt<CR>", "Molten: interrupt kernel")
-            map("n", "<localleader>R", ":MoltenRestart<CR>", "Molten: restart kernel")
-
-            -- Run code
-            map("n", "<localleader>l", ":MoltenEvaluateLine<CR>", "Molten: run current line")
-            map("n", "<localleader>c", run_fenced_python_cell, "Molten: run fenced python cell")
-            map("n", "<localleader>e", ":MoltenEvaluateOperator<CR>", "Molten: evaluate motion")
-            map("v", "<localleader>r", ":<C-u>MoltenEvaluateVisual<CR>gv", "Molten: run selection")
-
-            -- Cells & output management
-            map("n", "<localleader>d", ":MoltenDelete<CR>", "Molten: delete cell / output")
-            map("n", "<localleader>o", ":noautocmd MoltenEnterOutput<CR>", "Molten: focus output window")
-            map("n", "<localleader>h", ":MoltenHideOutput<CR>", "Molten: hide output")
+            return {
+                { "<localleader>k", "<cmd>MoltenInit<CR>", desc = "Molten: init kernel" },
+                { "<localleader>i", "<cmd>MoltenInterrupt<CR>", desc = "Molten: interrupt kernel" },
+                { "<localleader>R", "<cmd>MoltenRestart<CR>", desc = "Molten: restart kernel" },
+                { "<localleader>l", "<cmd>MoltenEvaluateLine<CR>", desc = "Molten: run current line" },
+                { "<localleader>c", run_fenced_python_cell, desc = "Molten: run fenced python cell" },
+                { "<localleader>e", "<cmd>MoltenEvaluateOperator<CR>", desc = "Molten: evaluate motion" },
+                { "<localleader>r", ":<C-u>MoltenEvaluateVisual<CR>gv", mode = "v", desc = "Molten: run selection" },
+                { "<localleader>d", "<cmd>MoltenDelete<CR>", desc = "Molten: delete cell / output" },
+                { "<localleader>o", "<cmd>noautocmd MoltenEnterOutput<CR>", desc = "Molten: focus output window" },
+                { "<localleader>h", "<cmd>MoltenHideOutput<CR>", desc = "Molten: hide output" },
+            }
         end,
     },
     -- 4) Optional: quarto + LSP for code blocks in markdown notebooks

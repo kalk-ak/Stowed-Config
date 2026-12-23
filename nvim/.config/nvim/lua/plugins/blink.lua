@@ -31,6 +31,7 @@ return {
         opts.sources.default = {
             "lazydev",
             "lsp",
+            "dadbod",
             "snippets",
             "copilot",
             "buffer",
